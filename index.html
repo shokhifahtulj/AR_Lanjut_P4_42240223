@@ -1,0 +1,52 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR P1-P5 - Shokhifahtul Jannah 42240223</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;touch-action:none}</style>
+</head><body><canvas id="c"></canvas>
+<script src="playcanvas.min.js"></script>
+<script>
+var canvas = document.getElementById('c');
+var app = new pc.Application(canvas, {
+    mouse: new pc.Mouse(canvas), touch: new pc.TouchDevice(canvas),
+    graphicsDeviceOptions: { alpha: true }
+});
+app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
+app.setCanvasResolution(pc.RESOLUTION_AUTO);
+window.addEventListener('resize', function () { app.resizeCanvas(); });
+</script>
+<script src="scripts/p1_arPlacement.js"></script>
+<script src="scripts/p2_pipelineMonitor.js"></script>
+<script src="scripts/p3_occlusionLight.js"></script>
+<script src="scripts/p4_cloudSync.js"></script>
+<script src="scripts/p5_iot.js"></script>
+<script>
+app.start();
+app.scene.ambientLight = new pc.Color(0.35, 0.35, 0.4);
+function make(name, type) {
+    var e = new pc.Entity(name);
+    if (type) e.addComponent('render', { type: type });
+    app.root.addChild(e);
+    return e;
+}
+var light = make('Light');
+light.addComponent('light', { type: 'directional', intensity: 1.1 });
+light.setEulerAngles(45, 30, 0);
+var cube = make('VirtualCube', 'box');
+cube.setLocalScale(0.2, 0.2, 0.2);
+cube.setPosition(0, 0.1, -1.7);
+var cyl = make('OcclusionCylinder', 'cylinder');
+cyl.setLocalScale(0.14, 0.4, 0.14);
+cyl.setPosition(0.32, 0.2, -1.7);
+
+var cam = make('Camera');
+cam.addComponent('camera', { clearColor: new pc.Color(0, 0, 0, 0), nearClip: 0.05 });
+function add(e, name, attrs) {
+    if (!e.script) e.addComponent('script');
+    e.script.create(name, { attributes: attrs || {} });
+}
+add(cube, 'p4CloudSync');
+add(cyl, 'p3OcclusionLight', { directionalLight: light });
+add(cam, 'p1ArPlacement', { targetCube: cube });
+add(cam, 'p2PipelineMonitor');
+add(cam, 'p5Iot');
+</script></body></html>
